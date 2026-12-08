@@ -1,0 +1,120 @@
+# Test Evidence
+
+## Build environment
+
+- Ubuntu 22.04 in WSL2
+- GCC 11.4
+- C11 build with `-Wall -Wextra -pedantic`
+
+Build command used:
+
+```sh
+gcc -std=c11 -Wall -Wextra -pedantic "/mnt/c/OS Operating/process_state_simulator.c" -o "/mnt/c/OS Operating/process_state_simulator"
+```
+
+The following results are console output captured from runs of the compiled program in Ubuntu.
+
+## T1 — Normal path
+
+Input: Create PID 101, admit it as ACTIVE READY, dispatch it, terminate it, and list processes.
+
+```text
+Process created: PID 101, state NEW.
+Transition succeeded: PID 101: NEW -> ACTIVE READY.
+Transition succeeded: PID 101: ACTIVE READY -> RUNNING.
+Transition succeeded: PID 101: RUNNING -> TERMINATED.
+CPU released; it is now idle.
+PID 101: TERMINATED
+CPU: IDLE
+```
+
+Result: PASS.
+
+## T2 — I/O path
+
+Input: Create PID 201, admit and dispatch it, request I/O, complete I/O, and list processes.
+
+```text
+Process created: PID 201, state NEW.
+Transition succeeded: PID 201: NEW -> ACTIVE READY.
+Transition succeeded: PID 201: ACTIVE READY -> RUNNING.
+Transition succeeded: PID 201: RUNNING -> ACTIVE BLOCKED.
+CPU released; it is now idle.
+Transition succeeded: PID 201: ACTIVE BLOCKED -> ACTIVE READY.
+PID 201: ACTIVE READY
+CPU: IDLE
+```
+
+Result: PASS.
+
+## T3 — Suspend and activate
+
+Input: Create PID 301, admit it, suspend it, activate it, dispatch it, and terminate it.
+
+```text
+Process created: PID 301, state NEW.
+Transition succeeded: PID 301: NEW -> ACTIVE READY.
+Transition succeeded: PID 301: ACTIVE READY -> SUSPENDED READY.
+Transition succeeded: PID 301: SUSPENDED READY -> ACTIVE READY.
+Transition succeeded: PID 301: ACTIVE READY -> RUNNING.
+Transition succeeded: PID 301: RUNNING -> TERMINATED.
+CPU released; it is now idle.
+```
+
+Result: PASS.
+
+## T4 — Suspended blocked path
+
+Input: Create PID 401, dispatch it, request I/O, suspend it, complete I/O while suspended, activate it, dispatch it, and terminate it.
+
+```text
+Process created: PID 401, state NEW.
+Transition succeeded: PID 401: NEW -> ACTIVE READY.
+Transition succeeded: PID 401: ACTIVE READY -> RUNNING.
+Transition succeeded: PID 401: RUNNING -> ACTIVE BLOCKED.
+CPU released; it is now idle.
+Transition succeeded: PID 401: ACTIVE BLOCKED -> SUSPENDED BLOCKED.
+Transition succeeded: PID 401: SUSPENDED BLOCKED -> SUSPENDED READY.
+Transition succeeded: PID 401: SUSPENDED READY -> ACTIVE READY.
+Transition succeeded: PID 401: ACTIVE READY -> RUNNING.
+Transition succeeded: PID 401: RUNNING -> TERMINATED.
+CPU released; it is now idle.
+PID 401: TERMINATED
+CPU: IDLE
+```
+
+Result: PASS.
+
+## T5 — CPU busy rejection
+
+Input: Create and admit PIDs 501 and 502, dispatch 501, try to dispatch 502, terminate 501, then dispatch and terminate 502.
+
+```text
+Transition succeeded: PID 501: NEW -> ACTIVE READY.
+Transition succeeded: PID 502: NEW -> ACTIVE READY.
+Transition succeeded: PID 501: ACTIVE READY -> RUNNING.
+Rejected: CPU is busy with PID 501. State remains ACTIVE READY.
+Transition succeeded: PID 501: RUNNING -> TERMINATED.
+CPU released; it is now idle.
+Transition succeeded: PID 502: ACTIVE READY -> RUNNING.
+Transition succeeded: PID 502: RUNNING -> TERMINATED.
+CPU released; it is now idle.
+```
+
+Result: PASS.
+
+## T6 — Invalid operation
+
+Input: Create PID 601 and try to dispatch it while it is still NEW.
+
+```text
+Process created: PID 601, state NEW.
+Rejected: Dispatch is not allowed from state NEW. State unchanged.
+PID 601: NEW
+CPU: IDLE
+```
+
+Result: PASS.
+
+This file records the captured terminal output. The assignment also asks the team to submit screenshots from its Ubuntu terminal.
+
