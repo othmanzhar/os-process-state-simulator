@@ -122,10 +122,10 @@ This file records the captured terminal output. The assignment also asks the tea
 
 The following four views cover the screenshot evidence requested by the assignment. Start a fresh program run in Ubuntu for each scenario and capture the visible terminal after the listed operations. The numbers below are menu choices; enter a PID when prompted, and enter `1` for ACTIVE READY when admission asks for a destination.
 
-- `T1-normal.png`: Create PID 101; admit it to ACTIVE READY; dispatch it; terminate it; list processes.
-- `T4-suspended-path.png`: Create PID 401; admit it to ACTIVE READY; dispatch it; request I/O; suspend it while blocked; complete the event; activate it; dispatch it; terminate it.
-- `T5-cpu-busy.png`: Create PIDs 501 and 502; admit both to ACTIVE READY; dispatch 501; try to dispatch 502 and capture the rejection. The remaining operations may then terminate 501 and run 502.
-- `T6-invalid-operation.png`: Create PID 601; try to dispatch it while it is still NEW; list processes and capture the rejection.
+- `T1-normal.png`: Menu `1` → PID `101`; menu `2` → PID `101` → destination `1`; menu `3` → PID `101`; menu `8` → PID `101`; menu `9`.
+- `T4-suspended-path.png`: Menu `1` → PID `401`; menu `2` → PID `401` → destination `1`; menu `3` → PID `401`; menu `4` → PID `401`; menu `6` → PID `401`; menu `5` → PID `401`; menu `7` → PID `401`; menu `3` → PID `401`; menu `8` → PID `401`.
+- `T5-cpu-busy.png`: Menu `1` → PID `501`; menu `1` → PID `502`; menu `2` → PID `501` → destination `1`; menu `2` → PID `502` → destination `1`; menu `3` → PID `501`; menu `3` → PID `502` and capture the rejection. The remaining operations may terminate 501 and run 502.
+- `T6-invalid-operation.png`: Menu `1` → PID `601`; menu `3` → PID `601` while it is still NEW; menu `9` and capture the rejection.
 
 Save the genuine Ubuntu terminal screenshots under a `screenshots/` folder in the repository. They are not included yet; this file contains text transcripts only.
 
