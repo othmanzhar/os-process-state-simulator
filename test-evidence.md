@@ -129,3 +129,12 @@ The following four views cover the screenshot evidence requested by the assignme
 
 Save the genuine Ubuntu terminal screenshots under a `screenshots/` folder in the repository. They are not included yet; this file contains text transcripts only.
 
+## Supplemental visual transcript renders
+
+These PNGs are rendered from the captured Ubuntu console text above to make the results easier to review. They are not desktop screenshots and do not replace the screenshots requested by the assignment.
+
+- [T1 normal path](console-images/T1-normal-output.png)
+- [T4 suspended blocked path](console-images/T4-suspended-path-output.png)
+- [T5 CPU-busy rejection](console-images/T5-cpu-busy-output.png)
+- [T6 invalid operation](console-images/T6-invalid-operation-output.png)
+
