@@ -37,6 +37,7 @@ On GitHub, open a pull request from that branch into `main`. A teammate can revi
 ## Project submission
 
 - Report: [OS Project report](<OS Project-othmanzhar badrjelil96 skirtz-29 AYMANEAOULASS Student5.docx>)
+- PDF preview: [View report PDF](<OS Project-othmanzhar badrjelil96 skirtz-29 AYMANEAOULASS Student5.pdf>)
 - Test transcripts: [test-evidence.md](test-evidence.md)
 
 The test file contains captured Ubuntu terminal text. The assignment also requests terminal screenshots; add those before final submission.
