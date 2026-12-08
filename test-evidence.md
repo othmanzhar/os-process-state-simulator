@@ -118,3 +118,14 @@ Result: PASS.
 
 This file records the captured terminal output. The assignment also asks the team to submit screenshots from its Ubuntu terminal.
 
+## Screenshot capture checklist
+
+The following four views cover the screenshot evidence requested by the assignment. Start a fresh program run in Ubuntu for each scenario and capture the visible terminal after the listed operations. The numbers below are menu choices; enter a PID when prompted, and enter `1` for ACTIVE READY when admission asks for a destination.
+
+- `T1-normal.png`: Create PID 101; admit it to ACTIVE READY; dispatch it; terminate it; list processes.
+- `T4-suspended-path.png`: Create PID 401; admit it to ACTIVE READY; dispatch it; request I/O; suspend it while blocked; complete the event; activate it; dispatch it; terminate it.
+- `T5-cpu-busy.png`: Create PIDs 501 and 502; admit both to ACTIVE READY; dispatch 501; try to dispatch 502 and capture the rejection. The remaining operations may then terminate 501 and run 502.
+- `T6-invalid-operation.png`: Create PID 601; try to dispatch it while it is still NEW; list processes and capture the rejection.
+
+Save the genuine Ubuntu terminal screenshots under a `screenshots/` folder in the repository. They are not included yet; this file contains text transcripts only.
+
