@@ -65,7 +65,7 @@ Result: PASS.
 
 ## T4 — Suspended blocked path
 
-Input: Create PID 401, dispatch it, request I/O, suspend it, complete I/O while suspended, activate it, dispatch it, and terminate it.
+Input: Create PID 401, admit it as ACTIVE READY, dispatch it, request I/O, suspend it, complete I/O while suspended, activate it, dispatch it, and terminate it.
 
 ```text
 Process created: PID 401, state NEW.
@@ -90,6 +90,8 @@ Result: PASS.
 Input: Create and admit PIDs 501 and 502, dispatch 501, try to dispatch 502, terminate 501, then dispatch and terminate 502.
 
 ```text
+Process created: PID 501, state NEW.
+Process created: PID 502, state NEW.
 Transition succeeded: PID 501: NEW -> ACTIVE READY.
 Transition succeeded: PID 502: NEW -> ACTIVE READY.
 Transition succeeded: PID 501: ACTIVE READY -> RUNNING.
