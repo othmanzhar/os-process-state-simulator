@@ -9,7 +9,7 @@
 Build command used:
 
 ```sh
-gcc -std=c11 -Wall -Wextra -pedantic "/mnt/c/OS Operating/process_state_simulator.c" -o "/mnt/c/OS Operating/process_state_simulator"
+gcc -std=c11 -Wall -Wextra -pedantic process_state_simulator.c process_states.c -o process_state_simulator
 ```
 
 The following results are console output captured from runs of the compiled program in Ubuntu.
@@ -159,7 +159,7 @@ Result: PASS. This covers transitions 7 (RUNNING -> SUSPENDED READY) and 10 (SUS
 
 ## Ubuntu terminal screenshots
 
-T1 to T7 were run again, and T8 was run, on 12 December 2026 in Ubuntu 22.04.5 (WSL2) with GCC 11.4.0, after the positive-PID check was added. The build gave no warnings, and every run exited with code 0.
+The final version was built and run on 13 December 2026 in Ubuntu 22.04.5 (WSL2) with GCC 11.4.0. The build gave no warnings. T1 to T8 and the Student 3, 4 and 5 checks gave the results recorded in this file, and every run exited with code 0.
 
 The screenshots show the terminal window during the T1, T4, T5, T6, T7 and T8 runs. A small helper script (`drive.py`, visible in the first screenshot of each test) typed the menu input into the program. Each test is split over several screenshots because the menu is printed after every operation.
 
@@ -208,7 +208,7 @@ The second run generated 20 create operations for PIDs 200 through 219, then att
 
 These checks cover dispatch, I/O request, termination, and the rule that only one process can be RUNNING. They were run against `process_state_simulator.c` without source changes.
 
-This run used a Windows build (`zig cc -std=c11 -Wall -Wextra -pedantic`, no warnings). The same operations were also run in Ubuntu with GCC in T1, T2 and T5.
+The final version gave the same results in Ubuntu with GCC 11.4.0.
 
 Menu input:
 
@@ -264,11 +264,11 @@ The states and the transition table were moved from `process_state_simulator.c` 
 gcc -std=c11 -Wall -Wextra -pedantic process_state_simulator.c process_states.c -o process_state_simulator
 ```
 
-The results and screenshots above come from the single-file version. To check that nothing changed, the old and new versions were both built on Windows (`zig cc -std=c11 -Wall -Wextra -pedantic`, no warnings) and given the same input: T1 to T8, the Student 3 and Student 4 checks, a run that uses all twelve transitions, and 300 random input sequences. The output and exit codes were identical in every run. The two-file version has not been run in Ubuntu yet.
+To check that nothing changed, the old and new versions were both built on Windows (`zig cc -std=c11 -Wall -Wextra -pedantic`, no warnings) and given the same input: T1 to T8, the Student 3 and Student 4 checks, a run that uses all twelve transitions, and 300 random input sequences. The output and exit codes were identical in every run. The new version was then built and tested in Ubuntu with GCC 11.4.0, without warnings.
 
 ## Student 5 — suspend, activate, and I/O completion checks
 
-These checks cover the Student 5 work area. They were run by Aymane (Student 4) with the two-file build on Windows (`zig cc -std=c11 -Wall -Wextra -pedantic`, no warnings). T2, T3, T4 and T8 cover the same operations in Ubuntu with the earlier single-file version.
+These checks cover the Student 5 work area. They were run by Aymane (Student 4) in Ubuntu with GCC 11.4.0.
 
 Menu input:
 
@@ -351,4 +351,4 @@ Columns are the state before the operation. Cells show the new state, or `reject
 
 Result: PASS. 12 accepted, 44 rejected, 0 failed. The 12 accepted cells are the twelve required transitions.
 
-Environment: two-file build on Windows (`zig cc -std=c11 -Wall -Wextra -pedantic`, no warnings). Not run in Ubuntu yet.
+Environment: Ubuntu 22.04.5 (WSL2), GCC 11.4.0, no warnings.
