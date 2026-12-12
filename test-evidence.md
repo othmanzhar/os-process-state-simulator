@@ -132,17 +132,43 @@ CPU: IDLE
 
 Result: PASS.
 
+## T8 — Suspend while running, activate while blocked
+
+Input: Create PID 801, admit it as ACTIVE READY, dispatch it, suspend it while RUNNING, list processes, activate it, dispatch it, request I/O, suspend it, activate it while still blocked, complete I/O, and list processes.
+
+```text
+Process created: PID 801, state NEW.
+Transition succeeded: PID 801: NEW -> ACTIVE READY.
+Transition succeeded: PID 801: ACTIVE READY -> RUNNING.
+Transition succeeded: PID 801: RUNNING -> SUSPENDED READY.
+CPU released; it is now idle.
+PID 801: SUSPENDED READY
+CPU: IDLE
+Transition succeeded: PID 801: SUSPENDED READY -> ACTIVE READY.
+Transition succeeded: PID 801: ACTIVE READY -> RUNNING.
+Transition succeeded: PID 801: RUNNING -> ACTIVE BLOCKED.
+CPU released; it is now idle.
+Transition succeeded: PID 801: ACTIVE BLOCKED -> SUSPENDED BLOCKED.
+Transition succeeded: PID 801: SUSPENDED BLOCKED -> ACTIVE BLOCKED.
+Transition succeeded: PID 801: ACTIVE BLOCKED -> ACTIVE READY.
+PID 801: ACTIVE READY
+CPU: IDLE
+```
+
+Result: PASS. This covers transitions 7 (RUNNING -> SUSPENDED READY) and 10 (SUSPENDED BLOCKED -> ACTIVE BLOCKED), which the other tests do not use. Together with T1 to T7 and the Student 3 checks, all twelve transitions have a recorded test.
+
 ## Ubuntu terminal screenshots
 
-T1 to T7 were run again on 12 December 2026 in Ubuntu 22.04.5 (WSL2) with GCC 11.4.0, after the positive-PID check was added. The build gave no warnings, and every run exited with code 0.
+T1 to T7 were run again, and T8 was run, on 12 December 2026 in Ubuntu 22.04.5 (WSL2) with GCC 11.4.0, after the positive-PID check was added. The build gave no warnings, and every run exited with code 0.
 
-The screenshots show the terminal window during the T1, T4, T5, T6 and T7 runs. A small helper script (`drive.py`, visible in the first screenshot of each test) typed the menu input into the program. Each test is split over several screenshots because the menu is printed after every operation.
+The screenshots show the terminal window during the T1, T4, T5, T6, T7 and T8 runs. A small helper script (`drive.py`, visible in the first screenshot of each test) typed the menu input into the program. Each test is split over several screenshots because the menu is printed after every operation.
 
 - T1 normal path: [1](screenshots/T1-1.png), [2](screenshots/T1-2.png), [3](screenshots/T1-3.png)
 - T4 suspended path: [1](screenshots/T4-1.png), [2](screenshots/T4-2.png), [3](screenshots/T4-3.png), [4](screenshots/T4-4.png), [5](screenshots/T4-5.png)
 - T5 CPU-busy rejection: [1](screenshots/T5-1.png), [2](screenshots/T5-2.png), [3](screenshots/T5-3.png), [4](screenshots/T5-4.png), [5](screenshots/T5-5.png)
 - T6 invalid operation: [1](screenshots/T6-1.png), [2](screenshots/T6-2.png)
 - T7 invalid PID: [1](screenshots/T7-1.png), [2](screenshots/T7-2.png), [3](screenshots/T7-3.png)
+- T8 suspend while running, activate while blocked: [1](screenshots/T8-1.png), [2](screenshots/T8-2.png), [3](screenshots/T8-3.png), [4](screenshots/T8-4.png), [5](screenshots/T8-5.png), [6](screenshots/T8-6.png), [7](screenshots/T8-7.png)
 
 ## Student 3 — process table, PID, creation, and admission checks
 
