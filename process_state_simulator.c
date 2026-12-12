@@ -5,44 +5,15 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "process_states.h"
+
 #define MAX_PROCESSES 20
 #define INPUT_SIZE 128
-
-typedef enum {
-    STATE_NEW,
-    STATE_READY_ACTIVE,
-    STATE_READY_SUSPENDED,
-    STATE_RUNNING,
-    STATE_BLOCKED_ACTIVE,
-    STATE_BLOCKED_SUSPENDED,
-    STATE_TERMINATED
-} ProcessState;
 
 typedef struct {
     int pid;
     ProcessState state;
 } Process;
-
-static const char *state_name(ProcessState state)
-{
-    switch (state) {
-    case STATE_NEW:
-        return "NEW";
-    case STATE_READY_ACTIVE:
-        return "ACTIVE READY";
-    case STATE_READY_SUSPENDED:
-        return "SUSPENDED READY";
-    case STATE_RUNNING:
-        return "RUNNING";
-    case STATE_BLOCKED_ACTIVE:
-        return "ACTIVE BLOCKED";
-    case STATE_BLOCKED_SUSPENDED:
-        return "SUSPENDED BLOCKED";
-    case STATE_TERMINATED:
-        return "TERMINATED";
-    }
-    return "UNKNOWN";
-}
 
 /* Return 1 after reading an integer, or 0 when input reaches EOF. */
 static int read_integer(const char *prompt, int *value)
@@ -125,13 +96,19 @@ static void reject_state(const Process *process, const char *operation)
            operation, state_name(process->state));
 }
 
-static void change_state(Process *process, ProcessState destination)
+/* Apply a legal transition and report it. Return false if it is not legal. */
+static bool change_state(Process *process, ProcessState destination)
 {
     ProcessState previous = process->state;
 
+    if (!apply_transition(&process->state, destination)) {
+        printf("Rejected: %s -> %s is not a legal transition. State unchanged.\n",
+               state_name(previous), state_name(destination));
+        return false;
+    }
     printf("Transition succeeded: PID %d: %s -> %s.\n",
            process->pid, state_name(previous), state_name(destination));
-    process->state = destination;
+    return true;
 }
 
 /* Action functions return 1 when input reaches EOF, otherwise 0. */
@@ -185,9 +162,9 @@ static int admit_process(Process processes[], size_t count)
         return 1;
     }
     if (destination == 1) {
-        change_state(process, STATE_READY_ACTIVE);
+        change_state(process, STATE_ACTIVE_READY);
     } else if (destination == 2) {
-        change_state(process, STATE_READY_SUSPENDED);
+        change_state(process, STATE_SUSPENDED_READY);
     } else {
         puts("Rejected: select 1 or 2. State unchanged.");
     }
@@ -205,7 +182,7 @@ static int dispatch_process(Process processes[], size_t count, int *running_inde
     if (status == 0) {
         return 0;
     }
-    if (process->state != STATE_READY_ACTIVE) {
+    if (process->state != STATE_ACTIVE_READY) {
         reject_state(process, "Dispatch");
         return 0;
     }
@@ -215,8 +192,9 @@ static int dispatch_process(Process processes[], size_t count, int *running_inde
         return 0;
     }
 
-    *running_index = (int)(process - processes);
-    change_state(process, STATE_RUNNING);
+    if (change_state(process, STATE_RUNNING)) {
+        *running_index = (int)(process - processes);
+    }
     return 0;
 }
 
@@ -236,9 +214,10 @@ static int request_io(Process processes[], size_t count, int *running_index)
         return 0;
     }
 
-    change_state(process, STATE_BLOCKED_ACTIVE);
-    *running_index = -1;
-    puts("CPU released; it is now idle.");
+    if (change_state(process, STATE_ACTIVE_BLOCKED)) {
+        *running_index = -1;
+        puts("CPU released; it is now idle.");
+    }
     return 0;
 }
 
@@ -254,10 +233,10 @@ static int complete_io(Process processes[], size_t count)
         return 0;
     }
 
-    if (process->state == STATE_BLOCKED_ACTIVE) {
-        change_state(process, STATE_READY_ACTIVE);
-    } else if (process->state == STATE_BLOCKED_SUSPENDED) {
-        change_state(process, STATE_READY_SUSPENDED);
+    if (process->state == STATE_ACTIVE_BLOCKED) {
+        change_state(process, STATE_ACTIVE_READY);
+    } else if (process->state == STATE_SUSPENDED_BLOCKED) {
+        change_state(process, STATE_SUSPENDED_READY);
     } else {
         reject_state(process, "Complete I/O");
     }
@@ -276,14 +255,15 @@ static int suspend_process(Process processes[], size_t count, int *running_index
         return 0;
     }
 
-    if (process->state == STATE_READY_ACTIVE) {
-        change_state(process, STATE_READY_SUSPENDED);
+    if (process->state == STATE_ACTIVE_READY) {
+        change_state(process, STATE_SUSPENDED_READY);
     } else if (process->state == STATE_RUNNING) {
-        change_state(process, STATE_READY_SUSPENDED);
-        *running_index = -1;
-        puts("CPU released; it is now idle.");
-    } else if (process->state == STATE_BLOCKED_ACTIVE) {
-        change_state(process, STATE_BLOCKED_SUSPENDED);
+        if (change_state(process, STATE_SUSPENDED_READY)) {
+            *running_index = -1;
+            puts("CPU released; it is now idle.");
+        }
+    } else if (process->state == STATE_ACTIVE_BLOCKED) {
+        change_state(process, STATE_SUSPENDED_BLOCKED);
     } else {
         reject_state(process, "Suspend");
     }
@@ -302,10 +282,10 @@ static int activate_process(Process processes[], size_t count)
         return 0;
     }
 
-    if (process->state == STATE_READY_SUSPENDED) {
-        change_state(process, STATE_READY_ACTIVE);
-    } else if (process->state == STATE_BLOCKED_SUSPENDED) {
-        change_state(process, STATE_BLOCKED_ACTIVE);
+    if (process->state == STATE_SUSPENDED_READY) {
+        change_state(process, STATE_ACTIVE_READY);
+    } else if (process->state == STATE_SUSPENDED_BLOCKED) {
+        change_state(process, STATE_ACTIVE_BLOCKED);
     } else {
         reject_state(process, "Activate");
     }
@@ -328,9 +308,10 @@ static int terminate_process(Process processes[], size_t count, int *running_ind
         return 0;
     }
 
-    change_state(process, STATE_TERMINATED);
-    *running_index = -1;
-    puts("CPU released; it is now idle.");
+    if (change_state(process, STATE_TERMINATED)) {
+        *running_index = -1;
+        puts("CPU released; it is now idle.");
+    }
     return 0;
 }
 

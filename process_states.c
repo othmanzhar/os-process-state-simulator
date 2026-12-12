@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include "process_states.h"
 
 static const char *const STATE_NAMES[STATE_COUNT] = {
@@ -25,12 +24,12 @@ static const bool LEGAL[STATE_COUNT][STATE_COUNT] = {
 
 const char *state_name(ProcessState s)
 {
-    return (s >= 0 && s < STATE_COUNT) ? STATE_NAMES[s] : "UNKNOWN";
+    return (s < STATE_COUNT) ? STATE_NAMES[s] : "UNKNOWN";
 }
 
 bool is_transition_legal(ProcessState from, ProcessState to)
 {
-    if (from < 0 || from >= STATE_COUNT || to < 0 || to >= STATE_COUNT)
+    if (from >= STATE_COUNT || to >= STATE_COUNT)
         return false;
     return LEGAL[from][to];
 }
@@ -38,11 +37,8 @@ bool is_transition_legal(ProcessState from, ProcessState to)
 bool apply_transition(ProcessState *current, ProcessState to)
 {
     if (!is_transition_legal(*current, to)) {
-        printf("Rejected: %s -> %s is not a legal transition.\n",
-               state_name(*current), state_name(to));
         return false;
     }
-    printf("OK: %s -> %s\n", state_name(*current), state_name(to));
     *current = to;
     return true;
 }

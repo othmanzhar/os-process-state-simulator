@@ -6,13 +6,18 @@ Open Ubuntu 22.04 in WSL2, then move into the cloned project folder and run:
 
 ```sh
 cd os-process-state-simulator
-gcc -std=c11 -Wall -Wextra -pedantic process_state_simulator.c -o process_state_simulator
+gcc -std=c11 -Wall -Wextra -pedantic process_state_simulator.c process_states.c -o process_state_simulator
 ./process_state_simulator
 ```
 
 ## Operations
 
 The menu creates and lists simulated processes and supports the specified admit, dispatch, I/O, suspend, activate, and terminate transitions. Each process has a unique PID. The process table holds up to 20 simulated processes, and at most one process can be RUNNING at a time.
+
+## Source files
+
+- `process_state_simulator.c`: menu, process table and operations.
+- `process_states.c`, `process_states.h`: the seven states, their names and the table of twelve legal transitions.
 
 ## Working as a group
 
@@ -27,7 +32,7 @@ git switch -c feature/your-name
 After editing, build and run the program with the commands above. Then save and publish the branch:
 
 ```sh
-git add process_state_simulator.c README.md .gitignore
+git add process_state_simulator.c process_states.c process_states.h README.md .gitignore
 git commit -m "Describe the change"
 git push -u origin feature/your-name
 ```

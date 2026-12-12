@@ -255,3 +255,13 @@ Result: PASS.
 - I/O request and termination were rejected for a process that was not RUNNING.
 - A second dispatch was rejected while PID 901 owned the CPU, and PID 902 stayed ACTIVE READY.
 - I/O request and termination both released the CPU, and another process could then be dispatched.
+
+## State module integration check
+
+The states and the transition table were moved from `process_state_simulator.c` into `process_states.c` and `process_states.h`. The build now needs both `.c` files:
+
+```sh
+gcc -std=c11 -Wall -Wextra -pedantic process_state_simulator.c process_states.c -o process_state_simulator
+```
+
+The results and screenshots above come from the single-file version. To check that nothing changed, the old and new versions were both built on Windows (`zig cc -std=c11 -Wall -Wextra -pedantic`, no warnings) and given the same input: T1 to T8, the Student 3 and Student 4 checks, a run that uses all twelve transitions, and 300 random input sequences. The output and exit codes were identical in every run. The two-file version has not been run in Ubuntu yet.
