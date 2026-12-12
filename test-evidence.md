@@ -266,6 +266,66 @@ gcc -std=c11 -Wall -Wextra -pedantic process_state_simulator.c process_states.c 
 
 The results and screenshots above come from the single-file version. To check that nothing changed, the old and new versions were both built on Windows (`zig cc -std=c11 -Wall -Wextra -pedantic`, no warnings) and given the same input: T1 to T8, the Student 3 and Student 4 checks, a run that uses all twelve transitions, and 300 random input sequences. The output and exit codes were identical in every run. The two-file version has not been run in Ubuntu yet.
 
+## Student 5 — suspend, activate, and I/O completion checks
+
+These checks cover the Student 5 work area. They were run by Aymane (Student 4) with the two-file build on Windows (`zig cc -std=c11 -Wall -Wextra -pedantic`, no warnings). T2, T3, T4 and T8 cover the same operations in Ubuntu with the earlier single-file version.
+
+Menu input:
+
+```text
+1, 951, 6, 951, 7, 951, 5, 951, 2, 951, 1, 7, 951, 6, 951, 6, 951, 7, 951, 3, 951, 5, 951, 6, 951, 9, 7, 951, 3, 951, 4, 951, 5, 951, 3, 951, 4, 951, 6, 951, 6, 951, 7, 951, 6, 951, 5, 951, 7, 951, 3, 951, 8, 951, 6, 951, 7, 951, 5, 951, 6, 999, 9, 0
+```
+
+Observed results:
+
+```text
+Process created: PID 951, state NEW.
+Rejected: Suspend is not allowed from state NEW. State unchanged.
+Rejected: Activate is not allowed from state NEW. State unchanged.
+Rejected: Complete I/O is not allowed from state NEW. State unchanged.
+Transition succeeded: PID 951: NEW -> ACTIVE READY.
+Rejected: Activate is not allowed from state ACTIVE READY. State unchanged.
+Transition succeeded: PID 951: ACTIVE READY -> SUSPENDED READY.
+Rejected: Suspend is not allowed from state SUSPENDED READY. State unchanged.
+Transition succeeded: PID 951: SUSPENDED READY -> ACTIVE READY.
+Transition succeeded: PID 951: ACTIVE READY -> RUNNING.
+Rejected: Complete I/O is not allowed from state RUNNING. State unchanged.
+Transition succeeded: PID 951: RUNNING -> SUSPENDED READY.
+CPU released; it is now idle.
+PID 951: SUSPENDED READY
+CPU: IDLE
+Transition succeeded: PID 951: SUSPENDED READY -> ACTIVE READY.
+Transition succeeded: PID 951: ACTIVE READY -> RUNNING.
+Transition succeeded: PID 951: RUNNING -> ACTIVE BLOCKED.
+CPU released; it is now idle.
+Transition succeeded: PID 951: ACTIVE BLOCKED -> ACTIVE READY.
+Transition succeeded: PID 951: ACTIVE READY -> RUNNING.
+Transition succeeded: PID 951: RUNNING -> ACTIVE BLOCKED.
+CPU released; it is now idle.
+Transition succeeded: PID 951: ACTIVE BLOCKED -> SUSPENDED BLOCKED.
+Rejected: Suspend is not allowed from state SUSPENDED BLOCKED. State unchanged.
+Transition succeeded: PID 951: SUSPENDED BLOCKED -> ACTIVE BLOCKED.
+Transition succeeded: PID 951: ACTIVE BLOCKED -> SUSPENDED BLOCKED.
+Transition succeeded: PID 951: SUSPENDED BLOCKED -> SUSPENDED READY.
+Transition succeeded: PID 951: SUSPENDED READY -> ACTIVE READY.
+Transition succeeded: PID 951: ACTIVE READY -> RUNNING.
+Transition succeeded: PID 951: RUNNING -> TERMINATED.
+CPU released; it is now idle.
+Rejected: Suspend is not allowed from state TERMINATED. State unchanged.
+Rejected: Activate is not allowed from state TERMINATED. State unchanged.
+Rejected: Complete I/O is not allowed from state TERMINATED. State unchanged.
+Rejected: PID 999 was not found. No process state changed.
+PID 951: TERMINATED
+CPU: IDLE
+```
+
+Result: PASS.
+
+- Suspend worked from ACTIVE READY, RUNNING and ACTIVE BLOCKED. Suspending the RUNNING process released the CPU.
+- Activate worked from SUSPENDED READY and SUSPENDED BLOCKED.
+- I/O completion worked from ACTIVE BLOCKED and SUSPENDED BLOCKED. The suspended process stayed suspended.
+- Other attempts and an unknown PID were rejected without changing the state.
+
 ## Every operation from every state
 
 `tests/check_operations.py` starts a new run for each pair of state and operation, brings PID 1 to that state, tries the operation, and lists the processes before and after. It checks the state, the CPU status and the rejection message.
