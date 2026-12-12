@@ -147,6 +147,10 @@ static int create_process(Process processes[], size_t *count)
     if (!read_integer("Enter new PID: ", &pid)) {
         return 1;
     }
+    if (pid <= 0) {
+        printf("Rejected: PID %d is not a positive integer. No process was created.\n", pid);
+        return 0;
+    }
     if (find_process_index(processes, *count, pid) >= 0) {
         printf("Rejected: PID %d already exists. No process was created.\n", pid);
         return 0;

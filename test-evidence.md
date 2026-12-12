@@ -65,7 +65,7 @@ Result: PASS.
 
 ## T4 — Suspended blocked path
 
-Input: Create PID 401, dispatch it, request I/O, suspend it, complete I/O while suspended, activate it, dispatch it, and terminate it.
+Input: Create PID 401, admit it as ACTIVE READY, dispatch it, request I/O, suspend it, complete I/O while suspended, activate it, dispatch it, and terminate it.
 
 ```text
 Process created: PID 401, state NEW.
@@ -90,6 +90,8 @@ Result: PASS.
 Input: Create and admit PIDs 501 and 502, dispatch 501, try to dispatch 502, terminate 501, then dispatch and terminate 502.
 
 ```text
+Process created: PID 501, state NEW.
+Process created: PID 502, state NEW.
 Transition succeeded: PID 501: NEW -> ACTIVE READY.
 Transition succeeded: PID 502: NEW -> ACTIVE READY.
 Transition succeeded: PID 501: ACTIVE READY -> RUNNING.
@@ -116,27 +118,31 @@ CPU: IDLE
 
 Result: PASS.
 
-This file records the captured terminal output. The assignment also asks the team to submit screenshots from its Ubuntu terminal.
+## T7 — Invalid PID
 
-## Screenshot capture checklist
+Input: Try to create PID 0 and PID -5, then create PID 701 and list processes.
 
-The following four views cover the screenshot evidence requested by the assignment. Start a fresh program run in Ubuntu for each scenario and capture the visible terminal after the listed operations. The numbers below are menu choices; enter a PID when prompted, and enter `1` for ACTIVE READY when admission asks for a destination.
+```text
+Rejected: PID 0 is not a positive integer. No process was created.
+Rejected: PID -5 is not a positive integer. No process was created.
+Process created: PID 701, state NEW.
+PID 701: NEW
+CPU: IDLE
+```
 
-- `T1-normal.png`: Menu `1` → PID `101`; menu `2` → PID `101` → destination `1`; menu `3` → PID `101`; menu `8` → PID `101`; menu `9`.
-- `T4-suspended-path.png`: Menu `1` → PID `401`; menu `2` → PID `401` → destination `1`; menu `3` → PID `401`; menu `4` → PID `401`; menu `6` → PID `401`; menu `5` → PID `401`; menu `7` → PID `401`; menu `3` → PID `401`; menu `8` → PID `401`.
-- `T5-cpu-busy.png`: Menu `1` → PID `501`; menu `1` → PID `502`; menu `2` → PID `501` → destination `1`; menu `2` → PID `502` → destination `1`; menu `3` → PID `501`; menu `3` → PID `502` and capture the rejection. The remaining operations may terminate 501 and run 502.
-- `T6-invalid-operation.png`: Menu `1` → PID `601`; menu `3` → PID `601` while it is still NEW; menu `9` and capture the rejection.
+Result: PASS.
 
-Save the genuine Ubuntu terminal screenshots under a `screenshots/` folder in the repository. They are not included yet; this file contains text transcripts only.
+## Ubuntu terminal screenshots
 
-## Supplemental visual transcript renders
+T1 to T7 were run again on 12 December 2026 in Ubuntu 22.04.5 (WSL2) with GCC 11.4.0, after the positive-PID check was added. The build gave no warnings, and every run exited with code 0.
 
-These PNGs are rendered from the captured Ubuntu console text above to make the results easier to review. They are not desktop screenshots and do not replace the screenshots requested by the assignment.
+The screenshots show the terminal window during the T1, T4, T5, T6 and T7 runs. A small helper script (`drive.py`, visible in the first screenshot of each test) typed the menu input into the program. Each test is split over several screenshots because the menu is printed after every operation.
 
-- [T1 normal path](console-images/T1-normal-output.png)
-- [T4 suspended blocked path](console-images/T4-suspended-path-output.png)
-- [T5 CPU-busy rejection](console-images/T5-cpu-busy-output.png)
-- [T6 invalid operation](console-images/T6-invalid-operation-output.png)
+- T1 normal path: [1](screenshots/T1-1.png), [2](screenshots/T1-2.png), [3](screenshots/T1-3.png)
+- T4 suspended path: [1](screenshots/T4-1.png), [2](screenshots/T4-2.png), [3](screenshots/T4-3.png), [4](screenshots/T4-4.png), [5](screenshots/T4-5.png)
+- T5 CPU-busy rejection: [1](screenshots/T5-1.png), [2](screenshots/T5-2.png), [3](screenshots/T5-3.png), [4](screenshots/T5-4.png), [5](screenshots/T5-5.png)
+- T6 invalid operation: [1](screenshots/T6-1.png), [2](screenshots/T6-2.png)
+- T7 invalid PID: [1](screenshots/T7-1.png), [2](screenshots/T7-2.png), [3](screenshots/T7-3.png)
 
 ## Student 3 — process table, PID, creation, and admission checks
 
