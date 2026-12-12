@@ -18,6 +18,7 @@ The menu creates and lists simulated processes and supports the specified admit,
 
 - `process_state_simulator.c`: menu, process table and operations.
 - `process_states.c`, `process_states.h`: the seven states, their names and the table of twelve legal transitions.
+- `tests/check_operations.py`: tries every operation from every state. Run `python3 tests/check_operations.py ./process_state_simulator` after building.
 
 ## Working as a group
 

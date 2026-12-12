@@ -265,3 +265,30 @@ gcc -std=c11 -Wall -Wextra -pedantic process_state_simulator.c process_states.c 
 ```
 
 The results and screenshots above come from the single-file version. To check that nothing changed, the old and new versions were both built on Windows (`zig cc -std=c11 -Wall -Wextra -pedantic`, no warnings) and given the same input: T1 to T8, the Student 3 and Student 4 checks, a run that uses all twelve transitions, and 300 random input sequences. The output and exit codes were identical in every run. The two-file version has not been run in Ubuntu yet.
+
+## Every operation from every state
+
+`tests/check_operations.py` starts a new run for each pair of state and operation, brings PID 1 to that state, tries the operation, and lists the processes before and after. It checks the state, the CPU status and the rejection message.
+
+This covers the work areas of Student 2 (states and transition rules) and Student 5 (suspend, activate and I/O completion). The checks were run by Aymane (Student 4).
+
+```sh
+python3 tests/check_operations.py ./process_state_simulator
+```
+
+Columns are the state before the operation. Cells show the new state, or `rejected` when the state did not change.
+
+| Operation | NEW | ACTIVE READY | SUSPENDED READY | RUNNING | ACTIVE BLOCKED | SUSPENDED BLOCKED | TERMINATED |
+|---|---|---|---|---|---|---|---|
+| Admit (active) | ACTIVE READY | rejected | rejected | rejected | rejected | rejected | rejected |
+| Admit (suspended) | SUSPENDED READY | rejected | rejected | rejected | rejected | rejected | rejected |
+| Dispatch | rejected | RUNNING | rejected | rejected | rejected | rejected | rejected |
+| Request I/O | rejected | rejected | rejected | ACTIVE BLOCKED | rejected | rejected | rejected |
+| Complete I/O | rejected | rejected | rejected | rejected | ACTIVE READY | SUSPENDED READY | rejected |
+| Suspend | rejected | SUSPENDED READY | rejected | SUSPENDED READY | SUSPENDED BLOCKED | rejected | rejected |
+| Activate | rejected | rejected | ACTIVE READY | rejected | rejected | ACTIVE BLOCKED | rejected |
+| Terminate | rejected | rejected | rejected | TERMINATED | rejected | rejected | rejected |
+
+Result: PASS. 12 accepted, 44 rejected, 0 failed. The 12 accepted cells are the twelve required transitions.
+
+Environment: two-file build on Windows (`zig cc -std=c11 -Wall -Wextra -pedantic`, no warnings). Not run in Ubuntu yet.
