@@ -105,6 +105,8 @@ CPU released; it is now idle.
 
 Result: PASS.
 
+Note: the two `Process created` lines were missing from the original Ubuntu record. They were added from a later Windows build (`zig cc`) of the same program and have not been re-captured in Ubuntu yet.
+
 ## T6 — Invalid operation
 
 Input: Create PID 601 and try to dispatch it while it is still NEW.
@@ -139,4 +141,38 @@ These PNGs are rendered from the captured Ubuntu console text above to make the 
 - [T4 suspended blocked path](console-images/T4-suspended-path-output.png)
 - [T5 CPU-busy rejection](console-images/T5-cpu-busy-output.png)
 - [T6 invalid operation](console-images/T6-invalid-operation-output.png)
+
+## Student 3 — process table, PID, creation, and admission checks
+
+These checks were run against the existing `process_state_simulator.c` without source changes.
+
+Build command:
+
+```sh
+gcc -std=c11 -Wall -Wextra -pedantic process_state_simulator.c -o process_state_simulator
+```
+
+Result: command completed successfully with no compiler diagnostics.
+
+The program was run twice using Python's `subprocess.run` with newline-delimited menu input. The first run used this input sequence:
+
+```text
+1, 101, 1, 101, 2, 101, 1, 2, 999, 2, 101, 1, 102, 2, 102, 2, 9, 0
+```
+
+Observed results:
+
+```text
+Process created: PID 101, state NEW.
+Rejected: PID 101 already exists. No process was created.
+Transition succeeded: PID 101: NEW -> ACTIVE READY.
+Rejected: PID 999 was not found. No process state changed.
+Rejected: Admit is not allowed from state ACTIVE READY. State unchanged.
+Process created: PID 102, state NEW.
+Transition succeeded: PID 102: NEW -> SUSPENDED READY.
+```
+
+The successful admission operations also confirmed that PID lookup found each requested process. Result: PASS for successful creation, duplicate PID rejection, successful lookup, unknown PID rejection, both admission destinations, and rejection of admission when the process is not NEW.
+
+The second run generated 20 create operations for PIDs 200 through 219, then attempted PID 220, listed the table, and exited. Observed results: 20 successful creation messages; the 21st attempt printed `Rejected: the process table is full (maximum 20 processes).`; PID 219 appeared in the table and PID 220 was not created. Result: PASS.
 
