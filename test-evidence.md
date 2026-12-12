@@ -204,3 +204,54 @@ The successful admission operations also confirmed that PID lookup found each re
 
 The second run generated 20 create operations for PIDs 200 through 219, then attempted PID 220, listed the table, and exited. Observed results: 20 successful creation messages; the 21st attempt printed `Rejected: the process table is full (maximum 20 processes).`; PID 219 appeared in the table and PID 220 was not created. Result: PASS.
 
+## Student 4 — CPU operation checks
+
+These checks cover dispatch, I/O request, termination, and the rule that only one process can be RUNNING. They were run against `process_state_simulator.c` without source changes.
+
+This run used a Windows build (`zig cc -std=c11 -Wall -Wextra -pedantic`, no warnings). The same operations were also run in Ubuntu with GCC in T1, T2 and T5.
+
+Menu input:
+
+```text
+1, 901, 1, 902, 2, 901, 1, 2, 902, 2, 4, 901, 8, 901, 3, 902, 3, 999, 7, 902, 3, 901, 3, 902, 3, 901, 9, 4, 901, 3, 902, 8, 902, 3, 902, 5, 901, 3, 901, 8, 901, 9, 0
+```
+
+Observed results:
+
+```text
+Process created: PID 901, state NEW.
+Process created: PID 902, state NEW.
+Transition succeeded: PID 901: NEW -> ACTIVE READY.
+Transition succeeded: PID 902: NEW -> SUSPENDED READY.
+Rejected: Request I/O is not allowed from state ACTIVE READY. State unchanged.
+Rejected: Terminate is not allowed from state ACTIVE READY. State unchanged.
+Rejected: Dispatch is not allowed from state SUSPENDED READY. State unchanged.
+Rejected: PID 999 was not found. No process state changed.
+Transition succeeded: PID 902: SUSPENDED READY -> ACTIVE READY.
+Transition succeeded: PID 901: ACTIVE READY -> RUNNING.
+Rejected: CPU is busy with PID 901. State remains ACTIVE READY.
+Rejected: Dispatch is not allowed from state RUNNING. State unchanged.
+PID 901: RUNNING
+PID 902: ACTIVE READY
+CPU: BUSY (PID 901)
+Transition succeeded: PID 901: RUNNING -> ACTIVE BLOCKED.
+CPU released; it is now idle.
+Transition succeeded: PID 902: ACTIVE READY -> RUNNING.
+Transition succeeded: PID 902: RUNNING -> TERMINATED.
+CPU released; it is now idle.
+Rejected: Dispatch is not allowed from state TERMINATED. State unchanged.
+Transition succeeded: PID 901: ACTIVE BLOCKED -> ACTIVE READY.
+Transition succeeded: PID 901: ACTIVE READY -> RUNNING.
+Transition succeeded: PID 901: RUNNING -> TERMINATED.
+CPU released; it is now idle.
+PID 901: TERMINATED
+PID 902: TERMINATED
+CPU: IDLE
+```
+
+Result: PASS.
+
+- Dispatch works only from ACTIVE READY. It was rejected from SUSPENDED READY, RUNNING and TERMINATED, and for an unknown PID.
+- I/O request and termination were rejected for a process that was not RUNNING.
+- A second dispatch was rejected while PID 901 owned the CPU, and PID 902 stayed ACTIVE READY.
+- I/O request and termination both released the CPU, and another process could then be dispatched.
